@@ -8,8 +8,7 @@ import { Modal } from '../../components/common/Modal';
 import { Booking } from '../../types/domain';
 
 export const BookingsPage: React.FC = () => {
-  const { tenantBookings, tenantStaff, tenantBranches, updateBookingStatus, state } =
-    useDemoStore();
+  const { tenantBookings, tenantStaff, updateBookingStatus, state } = useDemoStore();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [historyModal, setHistoryModal] = useState<Booking | null>(null);
@@ -33,17 +32,10 @@ export const BookingsPage: React.FC = () => {
 
   const staffName = (id: string | null) =>
     tenantStaff.find((s) => s.id === id)?.displayName ?? '—';
-  const branchName = (id: string) =>
-    tenantBranches.find((b) => b.id === id)?.name ?? '—';
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">All Bookings</h1>
-        <p className="text-xs text-slate-500 mt-0.5">
-          Searchable booking ledger with snapshot pricing and full status audit trail
-        </p>
-      </div>
+      <h1 className="text-xl font-bold text-slate-900">Bookings</h1>
 
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
@@ -51,7 +43,7 @@ export const BookingsPage: React.FC = () => {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by ref (CHR-1041), customer name, or mobile..."
+            placeholder="Search customer, phone, or ref..."
             className="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 py-2 text-xs focus:border-teal-600 focus:outline-none"
           />
         </div>
@@ -71,14 +63,13 @@ export const BookingsPage: React.FC = () => {
         </select>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white overflow-x-auto">
+      <div className="rounded-xl border border-slate-200 bg-white overflow-x-auto">
         <table className="w-full text-left text-xs">
-          <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px]">
+          <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px]">
             <tr>
-              <th className="px-4 py-3">Ref & Source</th>
               <th className="px-4 py-3">Customer</th>
               <th className="px-4 py-3">Service & Staff</th>
-              <th className="px-4 py-3">Date & Time</th>
+              <th className="px-4 py-3">Time</th>
               <th className="px-4 py-3">Amount</th>
               <th className="px-4 py-3">Status</th>
               <th className="px-4 py-3 text-right">Actions</th>
@@ -88,26 +79,17 @@ export const BookingsPage: React.FC = () => {
             {filtered.map((bk) => (
               <tr key={bk.id} className="hover:bg-slate-50/70">
                 <td className="px-4 py-3">
-                  <div className="font-mono font-bold text-slate-900">{bk.bookingReference}</div>
-                  <span className="text-[10px] uppercase font-semibold text-slate-500">
-                    {bk.source.replace('_', ' ')} · {branchName(bk.branchId)}
-                  </span>
-                </td>
-                <td className="px-4 py-3">
-                  <div className="font-bold text-slate-900">{bk.customerNameSnapshot}</div>
+                  <div className="font-semibold text-slate-900">{bk.customerNameSnapshot}</div>
                   <div className="text-slate-500">{bk.customerPhoneSnapshot}</div>
                 </td>
                 <td className="px-4 py-3">
-                  <div className="font-semibold text-slate-800">
-                    {bk.services[0]?.serviceNameSnapshot}
-                  </div>
+                  <div className="text-slate-800">{bk.services[0]?.serviceNameSnapshot}</div>
                   <div className="text-slate-500">{staffName(bk.primaryStaffId)}</div>
                 </td>
-                <td className="px-4 py-3 whitespace-nowrap">
-                  <div className="font-medium text-slate-900">{formatDateFriendly(bk.date)}</div>
-                  <div className="text-slate-500">{formatTime12h(bk.startTime)}</div>
+                <td className="px-4 py-3 whitespace-nowrap text-slate-600">
+                  {formatDateFriendly(bk.date)} · {formatTime12h(bk.startTime)}
                 </td>
-                <td className="px-4 py-3 font-bold text-slate-900">
+                <td className="px-4 py-3 font-semibold text-slate-900">
                   {formatINR(bk.services.reduce((a, s) => a + s.priceMinorSnapshot, 0))}
                 </td>
                 <td className="px-4 py-3">
@@ -117,7 +99,7 @@ export const BookingsPage: React.FC = () => {
                   {bk.status === 'confirmed' && (
                     <button
                       onClick={() => updateBookingStatus(bk.id, 'checked_in')}
-                      className="rounded-lg bg-indigo-50 px-2.5 py-1 font-semibold text-indigo-700 hover:bg-indigo-100"
+                      className="rounded-lg bg-slate-100 px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-200"
                     >
                       Check In
                     </button>
@@ -132,9 +114,9 @@ export const BookingsPage: React.FC = () => {
                   )}
                   <button
                     onClick={() => setHistoryModal(bk)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 font-medium text-slate-600 hover:bg-slate-50"
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-slate-500 hover:bg-slate-50"
                   >
-                    <History className="h-3 w-3" /> Log
+                    <History className="h-3 w-3" />
                   </button>
                 </td>
               </tr>
@@ -146,26 +128,19 @@ export const BookingsPage: React.FC = () => {
       <Modal
         open={Boolean(historyModal)}
         onClose={() => setHistoryModal(null)}
-        title={`Status Timeline · ${historyModal?.bookingReference ?? ''}`}
+        title={`Log · ${historyModal?.bookingReference ?? ''}`}
       >
         {historyModal && (
-          <div className="space-y-3 text-xs">
+          <div className="space-y-2 text-xs">
             {historyModal.history.map((h) => (
               <div
                 key={h.id}
-                className="rounded-xl border border-slate-200 bg-slate-50 p-3 flex items-start justify-between gap-3"
+                className="rounded-lg border border-slate-200 p-2.5 flex justify-between"
               >
-                <div>
-                  <div className="font-bold text-slate-900 uppercase">
-                    {h.fromStatus ? `${h.fromStatus} → ${h.toStatus}` : h.toStatus}
-                  </div>
-                  <div className="text-slate-500 mt-0.5">
-                    By {h.changedBy} {h.reason ? `· ${h.reason}` : ''}
-                  </div>
-                </div>
-                <span className="text-[11px] text-slate-400">
-                  {new Date(h.changedAt).toLocaleString('en-IN')}
+                <span className="font-semibold text-slate-800 uppercase">
+                  {h.fromStatus ? `${h.fromStatus} → ${h.toStatus}` : h.toStatus}
                 </span>
+                <span className="text-slate-500">{h.changedBy}</span>
               </div>
             ))}
           </div>

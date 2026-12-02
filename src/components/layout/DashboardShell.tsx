@@ -16,15 +16,12 @@ import {
   Menu,
   X,
   ExternalLink,
-  Wifi,
   WifiOff,
   Download,
   ShieldAlert,
-  Sparkles,
 } from 'lucide-react';
 import { useDemoStore } from '../../context/DemoStoreContext';
 import { PermissionCode } from '../../types/domain';
-import { ROLE_LABELS } from '../../engine/rbac';
 
 interface NavItem {
   to: string;
@@ -36,7 +33,7 @@ interface NavItem {
 }
 
 export const DashboardShell: React.FC = () => {
-  const { activeTenant, tenantQueue, state, can, activeSubscription } = useDemoStore();
+  const { activeTenant, tenantQueue, can } = useDemoStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isOnline, setIsOnline] = useState(
     typeof navigator !== 'undefined' ? navigator.onLine : true,
@@ -80,7 +77,7 @@ export const DashboardShell: React.FC = () => {
     { to: '/dashboard/staff', label: 'Staff', icon: UserCheck, permission: 'staff.manage' },
     {
       to: '/dashboard/shifts',
-      label: 'Availability & Shifts',
+      label: 'Shifts & Leave',
       icon: Clock,
       permission: 'schedule.manage',
     },
@@ -88,13 +85,13 @@ export const DashboardShell: React.FC = () => {
     { to: '/dashboard/reports', label: 'Reports', icon: BarChart3, permission: 'report.view' },
     {
       to: '/dashboard/settings',
-      label: 'Business Settings',
+      label: 'Settings',
       icon: Settings,
       permission: 'business.manage',
     },
     {
       to: '/dashboard/subscription',
-      label: 'Subscription & Billing',
+      label: 'Subscription',
       icon: Receipt,
       permission: 'subscription.manage',
     },
@@ -111,36 +108,28 @@ export const DashboardShell: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 flex">
-      {/* Mobile backdrop */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-900/40 lg:hidden"
+          className="fixed inset-0 z-40 bg-slate-900/35 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200 flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-60 bg-white border-r border-slate-200 flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex items-center justify-between px-4 py-4 border-b border-slate-100">
+        <div className="flex items-center justify-between px-4 h-14 border-b border-slate-100">
           <button
             onClick={() => navigate('/')}
-            className="flex items-center gap-2.5 text-left group"
+            className="flex items-center gap-2 text-left"
           >
-            <div className="h-9 w-9 rounded-xl bg-teal-700 flex items-center justify-center text-white font-bold shadow-xs">
+            <div className="h-7 w-7 rounded-lg bg-teal-700 flex items-center justify-center text-white text-xs font-bold">
               C
             </div>
-            <div>
-              <div className="text-sm font-extrabold tracking-tight text-slate-900 group-hover:text-teal-700">
-                Chairly
-              </div>
-              <div className="text-[11px] text-slate-500 truncate max-w-[140px]">
-                {activeTenant.name}
-              </div>
-            </div>
+            <span className="text-sm font-bold text-slate-900">Chairly</span>
           </button>
           <button
             onClick={() => setSidebarOpen(false)}
@@ -150,25 +139,6 @@ export const DashboardShell: React.FC = () => {
           </button>
         </div>
 
-        {/* Role & Status Strip */}
-        <div className="px-4 py-2.5 bg-slate-50/70 border-b border-slate-100 flex items-center justify-between">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-            {ROLE_LABELS[state.activeRole]}
-          </span>
-          {activeSubscription && (
-            <span
-              className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
-                activeSubscription.status === 'active'
-                  ? 'bg-emerald-100 text-emerald-800'
-                  : 'bg-sky-100 text-sky-800'
-              }`}
-            >
-              {activeSubscription.status}
-            </span>
-          )}
-        </div>
-
-        {/* Nav Links */}
         <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-0.5">
           {visibleNav.map((item) => {
             const Icon = item.icon;
@@ -179,10 +149,10 @@ export const DashboardShell: React.FC = () => {
                 end={item.end}
                 onClick={() => setSidebarOpen(false)}
                 className={({ isActive }) =>
-                  `flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                  `flex items-center justify-between rounded-lg px-3 py-2 text-sm transition ${
                     isActive
                       ? 'bg-teal-50 text-teal-800 font-semibold'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium'
                   }`
                 }
               >
@@ -191,7 +161,7 @@ export const DashboardShell: React.FC = () => {
                   <span>{item.label}</span>
                 </span>
                 {item.badge !== undefined && (
-                  <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[11px] font-bold text-white">
+                  <span className="rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
                     {item.badge}
                   </span>
                 )}
@@ -202,53 +172,42 @@ export const DashboardShell: React.FC = () => {
           {can('platform.admin') && (
             <NavLink
               to="/admin"
-              className="mt-3 flex items-center gap-2.5 rounded-xl bg-slate-900 px-3 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
+              className="mt-2 flex items-center gap-2.5 rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-800"
             >
               <ShieldAlert className="h-4 w-4 text-teal-400" />
-              <span>Super Admin Console</span>
+              <span>Super Admin</span>
             </NavLink>
           )}
         </nav>
 
-        {/* Bottom Public Booking Shortcut */}
-        <div className="p-3 border-t border-slate-100 space-y-2">
+        <div className="p-3 border-t border-slate-100">
           <button
             onClick={() => navigate(`/book/${activeTenant.slug}`)}
-            className="w-full flex items-center justify-between rounded-xl border border-teal-200 bg-teal-50/70 px-3 py-2.5 text-xs font-semibold text-teal-800 hover:bg-teal-100 transition"
+            className="w-full flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
           >
-            <span>Open Public Booking Page</span>
-            <ExternalLink className="h-3.5 w-3.5" />
-          </button>
-          <button
-            onClick={() => navigate('/onboarding')}
-            className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 transition"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-            <span>Launch Onboarding Wizard</span>
+            <span>Booking Page</span>
+            <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
           </button>
         </div>
       </aside>
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Bar */}
         <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200 px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden rounded-lg p-2 text-slate-600 hover:bg-slate-100"
+              className="lg:hidden rounded-lg p-1.5 text-slate-600 hover:bg-slate-100"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="truncate">
-              <span className="text-sm font-bold text-slate-900 truncate block">
-                {activeTenant.name}
-              </span>
-            </div>
+            <span className="text-sm font-bold text-slate-900 truncate">
+              {activeTenant.name}
+            </span>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2">
             {installPrompt && (
               <button
                 onClick={triggerInstall}
@@ -259,38 +218,23 @@ export const DashboardShell: React.FC = () => {
               </button>
             )}
 
-            <div
-              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${
-                isOnline
-                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                  : 'bg-rose-50 text-rose-700 border border-rose-200'
-              }`}
-              title={
-                isOnline
-                  ? 'Online — bookings & payments live'
-                  : 'Offline — read-only mode (writes require connection)'
-              }
-            >
-              {isOnline ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
-              <span className="hidden sm:inline">{isOnline ? 'Online' : 'Offline (Read-only)'}</span>
-            </div>
+            {!isOnline && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-1 text-xs font-medium text-amber-800">
+                <WifiOff className="h-3.5 w-3.5" />
+                Offline (Read-only)
+              </span>
+            )}
 
             <button
               onClick={() => navigate('/')}
-              className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
             >
-              Product Site
+              Website
             </button>
           </div>
         </header>
 
-        {!isOnline && (
-          <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs font-medium text-amber-900 text-center">
-            Offline mode detected: You can browse cached schedules, but creating bookings or recording payments requires an active connection.
-          </div>
-        )}
-
-        <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto pb-24">
+        <main className="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto pb-24">
           <Outlet />
         </main>
       </div>

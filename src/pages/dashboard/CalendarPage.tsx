@@ -1,12 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import {
-  ChevronLeft,
-  ChevronRight,
-  Plus,
-  AlertCircle,
-  Clock,
-  Calendar as CalendarIcon,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, AlertCircle } from 'lucide-react';
 import { useDemoStore } from '../../context/DemoStoreContext';
 import { formatTime12h } from '../../engine/availability';
 import { Booking, BookingSource, BookingStatus } from '../../types/domain';
@@ -34,7 +27,6 @@ export const CalendarPage: React.FC = () => {
   const [staffFilter, setStaffFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
 
-  // Detail modal
   const [activeBooking, setActiveBooking] = useState<Booking | null>(null);
   const [cancelReason, setCancelReason] = useState('');
   const [rescheduleDate, setRescheduleDate] = useState('');
@@ -42,7 +34,6 @@ export const CalendarPage: React.FC = () => {
   const [rescheduleStaff, setRescheduleStaff] = useState('');
   const [rescheduleError, setRescheduleError] = useState('');
 
-  // New Booking modal
   const [createOpen, setCreateOpen] = useState(false);
   const [newBranchId, setNewBranchId] = useState(tenantBranches[0]?.id ?? '');
   const [newServiceId, setNewServiceId] = useState(tenantServices[0]?.id ?? '');
@@ -136,22 +127,14 @@ export const CalendarPage: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">
-            Appointment Calendar
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Conflict-protected schedule across online bookings and walk-ins
-          </p>
-        </div>
+        <h1 className="text-xl font-bold text-slate-900">Calendar</h1>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-0.5 text-xs font-semibold">
+          <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 text-xs font-semibold">
             <button
               onClick={() => setViewMode('day')}
-              className={`rounded-lg px-3 py-1.5 ${
+              className={`rounded-md px-3 py-1.5 ${
                 viewMode === 'day' ? 'bg-slate-900 text-white' : 'text-slate-600'
               }`}
             >
@@ -159,7 +142,7 @@ export const CalendarPage: React.FC = () => {
             </button>
             <button
               onClick={() => setViewMode('week')}
-              className={`rounded-lg px-3 py-1.5 ${
+              className={`rounded-md px-3 py-1.5 ${
                 viewMode === 'week' ? 'bg-slate-900 text-white' : 'text-slate-600'
               }`}
             >
@@ -173,7 +156,7 @@ export const CalendarPage: React.FC = () => {
                 setCreateError('');
                 setCreateOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-teal-800"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-teal-800"
             >
               <Plus className="h-4 w-4" />
               <span>New Booking</span>
@@ -182,52 +165,53 @@ export const CalendarPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Filters & Date Navigation */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      {/* Date & Filters */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <button
             onClick={() => setSelectedDate(addDays(selectedDate, viewMode === 'day' ? -1 : -7))}
-            className="rounded-lg border border-slate-200 p-2 hover:bg-slate-50"
+            className="rounded-lg border border-slate-200 bg-white p-2 hover:bg-slate-50"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
           <button
             onClick={() => setSelectedDate(getLocalDateStr())}
-            className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold hover:bg-slate-50"
+            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold hover:bg-slate-50"
           >
             Today
           </button>
           <button
             onClick={() => setSelectedDate(addDays(selectedDate, viewMode === 'day' ? 1 : 7))}
-            className="rounded-lg border border-slate-200 p-2 hover:bg-slate-50"
+            className="rounded-lg border border-slate-200 bg-white p-2 hover:bg-slate-50"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
-          <span className="ml-2 text-sm font-bold text-slate-900 flex items-center gap-1.5">
-            <CalendarIcon className="h-4 w-4 text-teal-700" />
+          <span className="ml-2 text-sm font-semibold text-slate-800">
             {formatDateFriendly(selectedDate)}
           </span>
         </div>
 
         <div className="flex flex-wrap gap-2 text-xs">
-          <select
-            value={branchFilter}
-            onChange={(e) => setBranchFilter(e.target.value)}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-medium"
-          >
-            <option value="all">All Branches</option>
-            {tenantBranches.map((br) => (
-              <option key={br.id} value={br.id}>
-                {br.name}
-              </option>
-            ))}
-          </select>
+          {tenantBranches.length > 1 && (
+            <select
+              value={branchFilter}
+              onChange={(e) => setBranchFilter(e.target.value)}
+              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-medium"
+            >
+              <option value="all">All Branches</option>
+              {tenantBranches.map((br) => (
+                <option key={br.id} value={br.id}>
+                  {br.name}
+                </option>
+              ))}
+            </select>
+          )}
 
           {!isStaffOnly && (
             <select
               value={staffFilter}
               onChange={(e) => setStaffFilter(e.target.value)}
-              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-medium"
+              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-medium"
             >
               <option value="all">All Staff</option>
               {tenantStaff.map((st) => (
@@ -241,7 +225,7 @@ export const CalendarPage: React.FC = () => {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-medium"
+            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-medium"
           >
             <option value="all">All Statuses</option>
             {['confirmed', 'checked_in', 'in_service', 'completed', 'cancelled', 'no_show'].map(
@@ -255,7 +239,7 @@ export const CalendarPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Day View — Grouped by Staff Columns */}
+      {/* Day View */}
       {viewMode === 'day' ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {tenantStaff
@@ -269,70 +253,42 @@ export const CalendarPage: React.FC = () => {
               return (
                 <div
                   key={st.id}
-                  className="rounded-2xl border border-slate-200 bg-white overflow-hidden flex flex-col"
+                  className="rounded-xl border border-slate-200 bg-white overflow-hidden flex flex-col"
                 >
-                  <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-slate-50/70">
-                    <div className="flex items-center gap-2.5">
-                      <div
-                        className="h-8 w-8 rounded-full text-white flex items-center justify-center text-xs font-bold"
-                        style={{ backgroundColor: st.avatarColor }}
-                      >
-                        {st.displayName
-                          .split(' ')
-                          .map((x) => x[0])
-                          .join('')
-                          .slice(0, 2)}
-                      </div>
-                      <div>
-                        <div className="text-xs font-bold text-slate-900">{st.displayName}</div>
-                        <div className="text-[11px] text-slate-500">{st.roleTitle}</div>
-                      </div>
-                    </div>
-                    <span className="rounded-full bg-white border border-slate-200 px-2 py-0.5 text-[11px] font-bold text-slate-700">
-                      {staffBookings.length}
-                    </span>
+                  <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+                    <span className="text-sm font-bold text-slate-900">{st.displayName}</span>
+                    <span className="text-xs text-slate-400">{staffBookings.length}</span>
                   </div>
 
-                  <div className="p-3 space-y-2.5 flex-1 min-h-[220px]">
+                  <div className="p-3 space-y-2 flex-1 min-h-[200px]">
                     {staffBookings.length === 0 ? (
                       <div className="h-full flex items-center justify-center text-xs text-slate-400 py-8">
-                        No bookings on this date
+                        Free
                       </div>
                     ) : (
                       staffBookings.map((bk) => (
                         <button
                           key={bk.id}
                           onClick={() => openDetail(bk)}
-                          className={`w-full text-left rounded-xl border p-3 transition hover:shadow-xs ${
+                          className={`w-full text-left rounded-lg border-l-4 border border-slate-200 bg-white p-3 hover:bg-slate-50 transition ${
                             bk.source === 'online'
-                              ? 'border-sky-200 bg-sky-50/50'
+                              ? 'border-l-sky-500'
                               : bk.source === 'walk_in'
-                                ? 'border-amber-200 bg-amber-50/50'
-                                : 'border-slate-200 bg-slate-50/60'
+                                ? 'border-l-amber-500'
+                                : 'border-l-teal-600'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-900">
-                              <Clock className="h-3 w-3 text-slate-500" />
-                              {formatTime12h(bk.startTime)} – {formatTime12h(bk.endTime)}
+                            <span className="text-xs font-semibold text-slate-500">
+                              {formatTime12h(bk.startTime)}
                             </span>
-                            <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">
-                              {bk.source.replace('_', ' ')}
-                            </span>
+                            <StatusBadge status={bk.status} />
                           </div>
-                          <div className="mt-1.5 text-sm font-bold text-slate-900">
+                          <div className="mt-1 text-sm font-bold text-slate-900 truncate">
                             {bk.customerNameSnapshot}
                           </div>
-                          <div className="text-xs text-slate-600 truncate">
+                          <div className="text-xs text-slate-500 truncate">
                             {bk.services[0]?.serviceNameSnapshot}
-                          </div>
-                          <div className="mt-2 flex items-center justify-between">
-                            <StatusBadge status={bk.status} />
-                            <span className="text-xs font-bold text-slate-800">
-                              {formatINR(
-                                bk.services.reduce((a, s) => a + s.priceMinorSnapshot, 0),
-                              )}
-                            </span>
                           </div>
                         </button>
                       ))
@@ -352,35 +308,32 @@ export const CalendarPage: React.FC = () => {
             return (
               <div
                 key={d}
-                className="rounded-2xl border border-slate-200 bg-white overflow-hidden flex flex-col"
+                className="rounded-xl border border-slate-200 bg-white overflow-hidden flex flex-col"
               >
                 <div
-                  className={`px-3 py-2.5 border-b text-xs font-bold ${
+                  className={`px-3 py-2 border-b text-xs font-bold ${
                     d === getLocalDateStr()
                       ? 'bg-teal-700 text-white border-teal-700'
-                      : 'bg-slate-50 text-slate-800 border-slate-100'
+                      : 'bg-slate-50 text-slate-700 border-slate-100'
                   }`}
                 >
                   {formatDateFriendly(d).split(',').slice(0, 2).join(',')}
                 </div>
-                <div className="p-2 space-y-2 min-h-[160px]">
+                <div className="p-2 space-y-1.5 min-h-[140px]">
                   {items.length === 0 ? (
-                    <div className="text-[11px] text-slate-400 text-center py-6">No bookings</div>
+                    <div className="text-[11px] text-slate-400 text-center py-6">—</div>
                   ) : (
                     items.map((bk) => (
                       <button
                         key={bk.id}
                         onClick={() => openDetail(bk)}
-                        className="w-full text-left rounded-lg border border-slate-200 bg-slate-50/70 p-2 hover:border-teal-500 transition"
+                        className="w-full text-left rounded-lg border border-slate-200 p-2 hover:bg-slate-50 transition"
                       >
-                        <div className="text-[11px] font-bold text-teal-800">
+                        <div className="text-[11px] font-semibold text-teal-700">
                           {formatTime12h(bk.startTime)}
                         </div>
-                        <div className="text-xs font-bold text-slate-900 truncate">
+                        <div className="text-xs font-semibold text-slate-900 truncate">
                           {bk.customerNameSnapshot}
-                        </div>
-                        <div className="text-[10px] text-slate-500 truncate">
-                          {getStaffName(bk.primaryStaffId)}
                         </div>
                       </button>
                     ))
@@ -396,13 +349,12 @@ export const CalendarPage: React.FC = () => {
       <Modal
         open={createOpen}
         onClose={() => setCreateOpen(false)}
-        title="Create Appointment"
-        subtitle="Server-style overlap & shift conflict checks run automatically"
+        title="New Appointment"
       >
         <form onSubmit={handleCreateSubmit} className="space-y-3.5 text-xs">
           {createError && (
-            <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-rose-800">
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+            <div className="flex items-start gap-2 rounded-lg bg-rose-50 p-3 text-rose-800">
+              <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{createError}</span>
             </div>
           )}
@@ -430,7 +382,7 @@ export const CalendarPage: React.FC = () => {
                 className="w-full rounded-lg border border-slate-300 px-2.5 py-2"
               >
                 <option value="phone">Phone Call</option>
-                <option value="staff">Staff / Counter</option>
+                <option value="staff">Counter</option>
                 <option value="online">Online</option>
               </select>
             </div>
@@ -481,7 +433,7 @@ export const CalendarPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="font-semibold text-slate-700 block mb-1">Start Time</label>
+              <label className="font-semibold text-slate-700 block mb-1">Time</label>
               <input
                 type="time"
                 value={newTime}
@@ -524,32 +476,28 @@ export const CalendarPage: React.FC = () => {
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-teal-700 px-4 py-2 font-bold text-white hover:bg-teal-800"
+              className="rounded-lg bg-teal-700 px-4 py-2 font-semibold text-white hover:bg-teal-800"
             >
-              Save Booking
+              Save
             </button>
           </div>
         </form>
       </Modal>
 
-      {/* Booking Detail & Reschedule Modal */}
+      {/* Detail Modal */}
       <Modal
         open={Boolean(currentBookingFromState)}
         onClose={() => setActiveBooking(null)}
         title={
           currentBookingFromState
-            ? `Booking ${currentBookingFromState.bookingReference}`
+            ? `${currentBookingFromState.customerNameSnapshot} · ${currentBookingFromState.bookingReference}`
             : 'Booking'
         }
-        subtitle={
-          currentBookingFromState
-            ? `${currentBookingFromState.customerNameSnapshot} · ${currentBookingFromState.customerPhoneSnapshot}`
-            : ''
-        }
+        subtitle={currentBookingFromState?.customerPhoneSnapshot}
       >
         {currentBookingFromState && (
           <div className="space-y-4 text-xs">
-            <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1.5">
+            <div className="rounded-xl bg-slate-50 p-3 space-y-1">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-slate-900 text-sm">
                   {currentBookingFromState.services[0]?.serviceNameSnapshot}
@@ -559,46 +507,48 @@ export const CalendarPage: React.FC = () => {
               <div className="text-slate-600">
                 {formatDateFriendly(currentBookingFromState.date)} ·{' '}
                 {formatTime12h(currentBookingFromState.startTime)} –{' '}
-                {formatTime12h(currentBookingFromState.endTime)} · Staff:{' '}
-                <strong>{getStaffName(currentBookingFromState.primaryStaffId)}</strong>
+                {formatTime12h(currentBookingFromState.endTime)} ·{' '}
+                {getStaffName(currentBookingFromState.primaryStaffId)}
+              </div>
+              <div className="text-slate-500">
+                Source: {currentBookingFromState.source.replace('_', ' ')} · Amount:{' '}
+                {formatINR(
+                  currentBookingFromState.services.reduce(
+                    (a, s) => a + s.priceMinorSnapshot,
+                    0,
+                  ),
+                )}
               </div>
             </div>
 
-            {/* Quick Status Actions */}
-            <div>
-              <p className="font-bold text-slate-700 mb-2">Update Status</p>
-              <div className="flex flex-wrap gap-1.5">
-                {(
-                  [
-                    ['checked_in', 'Check In'],
-                    ['in_service', 'Start Service'],
-                    ['completed', 'Mark Completed'],
-                    ['no_show', 'No Show'],
-                  ] as [BookingStatus, string][]
-                ).map(([st, lbl]) => (
-                  <button
-                    key={st}
-                    onClick={() => updateBookingStatus(currentBookingFromState.id, st)}
-                    className={`rounded-lg border px-2.5 py-1.5 font-semibold transition ${
-                      currentBookingFromState.status === st
-                        ? 'border-teal-700 bg-teal-700 text-white'
-                        : 'border-slate-200 hover:bg-slate-50'
-                    }`}
-                  >
-                    {lbl}
-                  </button>
-                ))}
-              </div>
+            <div className="flex flex-wrap gap-1.5">
+              {(
+                [
+                  ['checked_in', 'Check In'],
+                  ['in_service', 'Start'],
+                  ['completed', 'Complete'],
+                  ['no_show', 'No Show'],
+                ] as [BookingStatus, string][]
+              ).map(([st, lbl]) => (
+                <button
+                  key={st}
+                  onClick={() => updateBookingStatus(currentBookingFromState.id, st)}
+                  className={`rounded-lg border px-3 py-1.5 font-semibold ${
+                    currentBookingFromState.status === st
+                      ? 'border-teal-700 bg-teal-700 text-white'
+                      : 'border-slate-200 hover:bg-slate-50'
+                  }`}
+                >
+                  {lbl}
+                </button>
+              ))}
             </div>
 
-            {/* Reschedule Section */}
             {can('booking.manage') && (
-              <div className="pt-3 border-t border-slate-100 space-y-2.5">
-                <p className="font-bold text-slate-700">Reschedule (Conflict-Checked)</p>
+              <div className="pt-3 border-t border-slate-100 space-y-2">
+                <p className="font-bold text-slate-700">Reschedule</p>
                 {rescheduleError && (
-                  <div className="rounded-lg border border-rose-200 bg-rose-50 p-2.5 text-rose-800">
-                    {rescheduleError}
-                  </div>
+                  <div className="rounded-lg bg-rose-50 p-2 text-rose-800">{rescheduleError}</div>
                 )}
                 <div className="grid grid-cols-3 gap-2">
                   <input
@@ -629,51 +579,34 @@ export const CalendarPage: React.FC = () => {
                   onClick={handleReschedule}
                   className="rounded-lg bg-slate-900 px-3.5 py-2 font-semibold text-white hover:bg-slate-800"
                 >
-                  Save New Time
+                  Save Time
                 </button>
               </div>
             )}
 
-            {/* Cancel with Reason */}
             {can('booking.manage') && currentBookingFromState.status !== 'cancelled' && (
-              <div className="pt-3 border-t border-slate-100 space-y-2">
-                <p className="font-bold text-rose-700">Cancel Appointment</p>
-                <div className="flex gap-2">
-                  <input
-                    value={cancelReason}
-                    onChange={(e) => setCancelReason(e.target.value)}
-                    placeholder="Cancellation reason (optional)"
-                    className="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5"
-                  />
-                  <button
-                    onClick={() => {
-                      updateBookingStatus(
-                        currentBookingFromState.id,
-                        'cancelled',
-                        cancelReason || 'Cancelled at counter',
-                      );
-                      setActiveBooking(null);
-                    }}
-                    className="rounded-lg bg-rose-600 px-3 py-1.5 font-semibold text-white hover:bg-rose-700"
-                  >
-                    Cancel Booking
-                  </button>
-                </div>
+              <div className="pt-3 border-t border-slate-100 flex gap-2">
+                <input
+                  value={cancelReason}
+                  onChange={(e) => setCancelReason(e.target.value)}
+                  placeholder="Cancel reason (optional)"
+                  className="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5"
+                />
+                <button
+                  onClick={() => {
+                    updateBookingStatus(
+                      currentBookingFromState.id,
+                      'cancelled',
+                      cancelReason || 'Cancelled',
+                    );
+                    setActiveBooking(null);
+                  }}
+                  className="rounded-lg bg-rose-600 px-3 py-1.5 font-semibold text-white hover:bg-rose-700"
+                >
+                  Cancel
+                </button>
               </div>
             )}
-
-            {/* Status History */}
-            <div className="pt-3 border-t border-slate-100">
-              <p className="font-bold text-slate-700 mb-1.5">Audit & Status History</p>
-              <div className="space-y-1 max-h-28 overflow-y-auto text-[11px] text-slate-500">
-                {currentBookingFromState.history.map((h) => (
-                  <div key={h.id}>
-                    <strong className="text-slate-700">{h.toStatus}</strong> by {h.changedBy}{' '}
-                    {h.reason ? `— ${h.reason}` : ''}
-                  </div>
-                ))}
-              </div>
-            </div>
           </div>
         )}
       </Modal>
