@@ -5,7 +5,7 @@
 npm install
 npm run build
 ```
-This outputs a ready-to-deploy static folder in `dist/` (with SPA routing fallbacks `_redirects` and `vercel.json` included).
+This outputs a ready-to-deploy static folder in `dist/` (with `wrangler.jsonc` configured for Cloudflare Workers SPA routing and `vercel.json` for Vercel).
 
 ---
 
